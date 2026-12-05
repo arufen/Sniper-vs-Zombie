@@ -55,6 +55,16 @@ Setters return the component pointer so calls chain: `AddComponent<ComponentColl
 - Esc quits the game (`WinMain.cpp`), so the pause key is P / Tab. The engine's `HideMouse()` moves the cursor every frame; use `SetMouseDispFlag`.
 - Pretty shader features cost frames. Test speed before keeping them.
 
+### Shaders and build (learned 2026-12-05)
+- Shaders are compiled at runtime with `D3DCOMPILE_PACK_MATRIX_ROW_MAJOR`: multiply as `mul(float4(p, 1.0), M)` (vector first).
+- Debug builds compile shaders without optimization, so an early `return` causes a warning X4000 popup. Use one `result` variable and a single `return`.
+- Saving a `.fx` file while the game runs hot-reloads it.
+- Custom shader for one model: `ComponentModel::SetShader(vs, ps)` (nullptr = keep the default). `ps_zombie.fx` = defines + `#include "ps_model.fx"`.
+- Shadow data: cbuffer b13 + texture t12 (`ShadowMap.cpp`). `ShaderCamera` uses b12. `SHADOW_LIGHT_DIR` in `StageConfig.h` must match `MOON_DIR` in `ps_model.fx`.
+- `@build.cmd` fails because of the Japanese folder path: run `.\@make.cmd vs2022`, then MSBuild directly. Close the game first or the link fails.
+- A commit runs clang-format on staged C++ files (pre-commit hook). C++ files are UTF-8 with BOM, CRLF.
+- Screenshots of the running game: use `PrintWindow` (flag 2). Never click blindly; check the game window is in front first.
+
 ## Project layout
 ```
 src/System/            engine base (DO NOT TOUCH)
@@ -81,6 +91,13 @@ Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks 
 
 ## Status and plans
 - Deadline: **2027-01-31**. No game code changed between 2026-11-20 and 2026-12-05.
+- **2026-12-05: shader work done on `feature/develop/shadow` (pushed, PR not opened yet).** We did shaders before PLAN.md step 1.
+  - Building shadows: `ShadowMap` object draws city/gate/tower from the moon ONCE after load (2048 depth map), 4-tap PCF in `ps_model.fx` STEP 6. In MainStage, MainMenu, GameOver.
+  - Moon moved so the gate and zombies are lit, `SHADOW_STRENGTH` 0.6 (not pitch black), fill light (STEP 7) + fake SSS at the light/dark edge (STEP 8).
+  - Zombies: see-through red edge (`ps_zombie.fx`) + `ComponentBlobShadow` (soft circle, 2 triangles) instead of real dynamic shadows. 60 FPS.
+  - Tried and removed (looked weird / cost FPS): god rays, screen-space outline (dropped to 40 FPS).
+  - Next: open the PR, play test, then PLAN.md step 1 (map collision). The "small dynamic map" part of step 2 was replaced by blob shadows.
+- Branch `docs/claude-md` was merged (PR #8).
 - **Current plan: [PLAN.md](PLAN.md)** (Phase 2, 2026-12-02). Order: 1 map collision optimization (low-poly collision model + `MV1SetupCollInfo`)
   → 2 shadows (static map drawn once + small dynamic map) → 3 `ZombieGrid` → 4 `WeaponBase` + assault rifle + grenade → 5 behavior tree for the Stalker (can run in parallel).
   Measure FPS and collision-check count before and after every step.
