@@ -10,6 +10,7 @@ the school PCs use Deep Freeze, so local Claude memory is wiped on every reboot.
 - Work only inside `src/Game/`. **Never edit `src/System/`** (the school base project).
 - After adding or removing a `.h/.cpp`, run `@make.cmd vs2022` (premake) to regenerate the VS project, then build.
 - Branches: `feature/develop/<name>`, `fix/develop/<name>`, merged into `main` with a PR on GitHub (`arufen/Sniper-vs-Zombie`).
+- Git commits and PRs: **no `Co-Authored-By: Claude` line and no "Generated with Claude Code" line.** The user asked for this (2026-12-05).
 - Read the code before giving advice. Old plans and AI advice have been wrong about what already exists.
 
 ## Tech stack
