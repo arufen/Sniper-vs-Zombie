@@ -204,6 +204,21 @@ inline constexpr float RESULT_DELAY =
     0.5f;    //GameOver: wait after the cutscene before the result + buttons show(カットシーン後、結果とボタンが出るまでの待ち)
 
 //---------------------------------------------------------------------------
+// SHADOWS (ShadowMap.cpp)(影)
+//---------------------------------------------------------------------------
+inline constexpr bool  SHADOW_ENABLED   = true;                      //false = no building shadows, for weak PCs(false=建物の影なし。弱いPC用)
+inline constexpr u32   SHADOW_MAP_SIZE  = 2048;                      //pixels. 4096 = sharper, 4x the memory(ピクセル。4096=くっきり、メモリ4倍)
+inline const float3    SHADOW_LIGHT_DIR = {-0.15f, -0.6f, 0.75f};    //MUST match MOON_DIR in data/Shader/ps_model.fx(ps_model.fxのMOON_DIRと必ず同じにする)
+inline const float3    SHADOW_CENTER    = {50.0f, 0.0f, 650.0f};     //middle of the play area: gate, tower, lanes(プレイエリアの中心: ゲート・塔・レーン)
+inline constexpr float SHADOW_HALF_SIZE =
+    750.0f;    //half the width of the shadow box. smaller = sharper, but less area(影の箱の幅の半分。小さいほどくっきり、でも範囲が狭い)
+inline constexpr float SHADOW_LIGHT_DISTANCE = 1500.0f;    //how far the "moon camera" stands from the center(「月のカメラ」と中心の距離)
+
+//zombies use a cheap round "blob" shadow instead (ComponentBlobShadow)(ゾンビは代わりに安い丸い「ブロブ」影を使う)
+inline constexpr float ZOMBIE_BLOB_RADIUS  = 6.0f;     //world units(ワールド単位)
+inline constexpr float ZOMBIE_BLOB_OPACITY = 0.55f;    //0 = invisible, 1 = black center(0=見えない、1=中心が真っ黒)
+
+//---------------------------------------------------------------------------
 // AUDIO VOLUMES 0.0 - 1.0(音量)
 //---------------------------------------------------------------------------
 inline constexpr float BGM_VOLUME        = 0.5f;
