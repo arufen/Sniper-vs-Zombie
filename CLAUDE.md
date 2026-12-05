@@ -79,11 +79,23 @@ First-person sniper on a wooden tower at night. Zombies walk 3 lanes to the city
 Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks the mouse. P / Tab pause.
 
 ## Status and plans
-- Deadline: **2027-01-31**.
+- Deadline: **2027-01-31**. No game code changed between 2026-11-20 and 2026-12-05.
+- **Current plan: [PLAN.md](PLAN.md)** (Phase 2, 2026-12-02). Order: 1 map collision optimization (low-poly collision model + `MV1SetupCollInfo`)
+  → 2 shadows (static map drawn once + small dynamic map) → 3 `ZombieGrid` → 4 `WeaponBase` + assault rifle + grenade → 5 behavior tree for the Stalker (can run in parallel).
+  Measure FPS and collision-check count before and after every step.
 - As of 2026-11-20 everything is merged into `main` (PR #7): Steps 2-6 of the next-improvements plan (wall hits + reload bar, shot feel, pause menu + volume, result stats, 3-phase difficulty) are waiting for a full play test.
 - Missing assets: win BGM, kill-confirm and headshot sounds.
-- Plans live in claude.ai artifacts: "SniperVsZombie — Phase 2 Plan" (a Claude Doc, https://claude.ai/artifact/NFPBSYSLBCoN4txT2Yzx9z)
+- Plans also live in claude.ai artifacts: "SniperVsZombie — Phase 2 Plan" (a Claude Doc, https://claude.ai/artifact/NFPBSYSLBCoN4txT2Yzx9z, same as PLAN.md)
   and the devlog page "Sniper vs Zombie Devlog" (https://claude.ai/artifact/V78E4uyLDjF3xSsjfQmBXn). Claude Code can read/update the devlog, but not the Doc.
 - Old refactor backlog (from AdviceFromAI): StageHUD out of `MainStage::PostDraw`, `snake_case_` naming pass, drop the `SniperVsZombie_` file prefix,
   merge `ComponentGateAttack` + `ComponentPlayerAttack` into `ComponentMeleeAttack`. Also: `ComponentAIState::ChangeState()` has no return,
   `Bullet::time_to_destroy_` counts frames, not seconds.
+
+## TODO on the home PC (written 2026-12-05 on a school PC)
+The school PCs use Deep Freeze, and they don't have the `AdviceFromAI` folder (it's on the home PC's C: drive; the user will copy it to the SSD).
+So this note is the "memory" for the next session. When the user is at home and has pulled this branch:
+1. Find the `AdviceFromAI` folder (ask the user where it is, don't guess). The highest file was `07_...` on the SSD copy, and the devlog mentions an `11_NextImprovements_Playtest.md`, so check the real last number.
+2. Add the next numbered file, e.g. `12_Phase2Plan.md`: a short summary of [PLAN.md](PLAN.md) in the same style as the other files (simple English, what / why / how, task list), and point to `PLAN.md` in the repo as the full version.
+3. Update `00_README.md` there so it lists the new file and says that `CLAUDE.md` in the repo now replaces `BP_GameEngine_Context_General.md` and `SniperVsZombie_AI_Context.md`.
+4. Check whether `11_NextImprovements_Playtest.md` and `RequiredAssets.md` should be copied into the repo too (the devlog refers to them).
+5. Ask the user before writing. When it's done, delete this TODO section from CLAUDE.md and commit.
