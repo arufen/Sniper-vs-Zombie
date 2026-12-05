@@ -3,10 +3,20 @@
 //! @brief	ZombieBody
 //---------------------------------------------------------------------------
 #include "ZombieBody.h"
+#include "StageConfig.h"
+#include "Component/ComponentBlobShadow.h"
 
 namespace SniperVsZombie {
 
 static const char* ZOMBIE_MODEL_PATH = "data/Game/Models/Enemy/Enemy.mv1";
+
+//ps_model.fx + a red see-through outline. ONE shader for all zombies, made the first time it's needed(ps_model.fx+半透明の赤い輪郭。全ゾンビで1つ。最初に必要になった時に作る)
+//static like the engine's own shader cache, so it lives until the game closes(エンジン自身のシェーダーキャッシュと同じくstatic。ゲーム終了まで残る)
+static ShaderPs* GetZombieShader()
+{
+    static std::shared_ptr<ShaderPs> ps = std::make_shared<ShaderPs>("data/Shader/ps_zombie", Model::PS_VARIANT_COUNT);
+    return ps.get();
+}
 
 ZombieBodyParts AddZombieBody(Object* owner)
 {
@@ -20,6 +30,10 @@ ZombieBodyParts AddZombieBody(Object* owner)
         {  "dead",           "data/Game/Models/Enemy/Anims/Dead.mv1", 0, 1.0f}, // Dead
         {  "jump", "data/Game/Models/Enemy/Anims/Jump_NoInPlace.mv1", 0, 1.5f}, // Jump
     });
+    model->SetShader(nullptr, GetZombieShader());    //nullptr = keep the normal vertex shader(nullptr=通常の頂点シェーダーのまま)
+
+    //BLOB SHADOW - a soft dark circle at the feet. much cheaper than a real shadow(ブロブシャドウ。足元の柔らかい暗い円。本物の影よりずっと軽い)
+    owner->AddComponent<ComponentBlobShadow>()->SetRadius(Config::ZOMBIE_BLOB_RADIUS)->SetOpacity(Config::ZOMBIE_BLOB_OPACITY);
 
     //FEET - to stand(足。立つ用)
     parts.feet = owner->AddComponent<ComponentCollisionCapsule>();
