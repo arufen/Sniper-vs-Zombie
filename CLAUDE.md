@@ -101,7 +101,8 @@ Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks 
 - **Current plan: [PLAN.md](PLAN.md)** (Plan v2, 2026-12-18). Order: 1 grenade → 2 mission 2 on a new map (A escort / B crash site / C free move,
   map model and win condition still to decide) → 3 Stalker behavior tree (optional). Assault rifle / other guns moved to "later" (it's a sniper game).
   Done in Phase 2: static collision built once + F3 PerfProbe (PR #10), heli rescue win ending + ImGui debug ending buttons (PR #11),
-  zombie LOD + perf experiment checkboxes (`feature/develop/zombie-lod`). Zombies are NOT the FPS bottleneck (hide/freeze/no-collision changed nothing).
+  perf experiment checkboxes (`feature/develop/zombie-lod`; the LOD itself was removed, saved in commit 8dcbf33). Zombies are NOT the FPS bottleneck
+  (hide/freeze/no-collision changed nothing). Mission 2 is planning only; the user continues it later.
   Measure FPS and CPU load (F3) before and after every step.
 - As of 2026-11-20 everything is merged into `main` (PR #7): Steps 2-6 of the next-improvements plan (wall hits + reload bar, shot feel, pause menu + volume, result stats, 3-phase difficulty) are waiting for a full play test.
 - Missing assets: win BGM, kill-confirm and headshot sounds.

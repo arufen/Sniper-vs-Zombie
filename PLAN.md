@@ -9,7 +9,7 @@ Phase 2 started with "speed first". That part is done, and the play test showed 
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Grenade | Next. Decisions below |
-| 2 | Mission 2 (new map) | Needs 3 decisions first |
+| 2 | Mission 2 (new map) | Planning only for now. The user continues it later (3 decisions open) |
 | 3 | Behavior tree for the Stalker | Optional, only if there is time |
 | — | Assault rifle and other guns | Later (after the deadline, if ever) |
 
@@ -24,7 +24,7 @@ Rule for every step, same as before: measure FPS and CPU load (F3 PerfProbe) bef
 | Building shadows drawn once + zombie blob shadows | #9 | 60 FPS kept |
 | Map collision built once (`ComponentStaticCollision`) + F3 PerfProbe | #10 | `AttachToModel()` rebuilt the city collision every frame. 144 FPS after |
 | Win ending: the heli picks up the sniper beside the tower | #11 | Cut-away (fade) instead of a boarding animation. Debug buttons for all 3 endings |
-| Zombie LOD (ready for a `LOD1` mesh) + perf experiments | open | LOD is off until the model has a mesh named `Zombie_LOD1` |
+| Perf experiment checkboxes (ImGui Debug panel) | open | A zombie LOD was built and then removed (zombies are not the bottleneck). It is saved in commit `8dcbf33` |
 
 ### What the perf experiments showed
 
@@ -79,7 +79,7 @@ The story goes on after the heli rescue. The idea is an L4D2-style mood (a dark 
 - Build static collision once (`ComponentStaticCollision`), and use a low-poly collision model if the map is detailed
 - Fog and a limited view distance, so far parts can be low detail
 - Low-poly asset packs fit the toon night look and are light
-- Keep the zombie cap, LOD for far zombies if the count goes up
+- Keep the zombie cap. If the count goes up a lot, bring back the zombie LOD from commit `8dcbf33`
 
 ### Tasks (after the decisions)
 
@@ -180,7 +180,7 @@ Simple version first: the tree starts from the top every frame. If a jump is hal
 ## Later
 
 - Assault rifle and other guns (`WeaponBase`). The game is a sniper game first
-- `Zombie_LOD1` mesh in Blender (Decimate about 0.3), only if mission 2 has many more zombies
+- Zombie LOD: code in commit `8dcbf33` (`ComponentZombieLOD`) + a `Zombie_LOD1` mesh in Blender (Decimate about 0.3). Only if mission 2 has many more zombies
 - Zombie grid, Blender collision model for the city
 - Old refactor backlog: StageHUD out of `MainStage::PostDraw`, `snake_case_` naming pass, drop the `SniperVsZombie_` file prefix, merge `ComponentGateAttack` + `ComponentPlayerAttack`
 
