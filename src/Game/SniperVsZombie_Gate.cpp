@@ -4,6 +4,7 @@
 //---------------------------------------------------------------------------
 
 #include "SniperVsZombie_Gate.h"
+#include "Component/ComponentStaticCollision.h"
 #include "ObjectNames.h"
 #include "SniperVsZombie_MainStage.h"
 
@@ -53,7 +54,9 @@ bool Gate::Init()
 
     auto Gate = makeGate(position, scale);
 
-    AddComponent<ComponentCollisionModel>()->AttachToModel();
+    //false = build the collision once, not every frame. ComponentStaticCollision builds it at the real position(false=当たりを毎フレームではなく1回だけ作る。ComponentStaticCollisionが本当の位置で作る)
+    AddComponent<ComponentCollisionModel>()->AttachToModel(false);
+    AddComponent<ComponentStaticCollision>();
 
     return true;
 }
