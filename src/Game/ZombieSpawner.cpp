@@ -156,6 +156,14 @@ void ZombieSpawner::SetAllPaused(bool paused)
     }
 }
 
+void ZombieSpawner::ForEachAlive(const std::function<void(Object& zombie, ZombieType type)>& func) const
+{
+    for(const auto& z : zombies_) {
+        if(auto obj = z.object.lock(); obj && obj->GetStatus(Object::StatusBit::Alive))
+            func(*obj, z.type);
+    }
+}
+
 int ZombieSpawner::GetAliveCount() const
 {
     int count = 0;

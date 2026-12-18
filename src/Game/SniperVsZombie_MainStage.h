@@ -44,6 +44,23 @@ public:
     void GUI() override;
 
 private:
+    //PERF EXPERIMENTS: turn one zombie cost off at a time and watch FPS / CPU load(速度実験: ゾンビのコストを1つずつ切ってFPS/CPU負荷を見る)
+    //they break the game on purpose (floating, frozen or invisible zombies). test only(わざとゲームを壊す(浮く・固まる・見えないゾンビ)。テスト専用)
+    struct PerfExperiments
+    {
+        bool hide_models    = false;    //no zombie drawing(ゾンビを描かない)
+        bool freeze_anims   = false;    //no bone animation update(骨アニメを更新しない)
+        bool no_map_collide = false;    //no feet-vs-city checks, no gravity (normal zombies only)(足と街の判定なし・重力なし。通常ゾンビのみ)
+    };
+    PerfExperiments experiments_;
+    PerfExperiments
+        applied_experiments_;    //what the zombies have now, to restore only once when a box is turned off(今ゾンビに入っている状態。オフにした時に1回だけ戻すため)
+
+    //force the checked experiments on every living zombie, restore unchecked ones once(チェックされた実験を全ゾンビに強制し、外したものは1回だけ元に戻す)
+    void ApplyPerfExperiments();
+
+public:
+private:
     //put every value back to "stage start". the engine keeps this scene object alive between plays(全ての値を「ステージ開始」に戻す。エンジンはこのシーンを使い回す)
     void ResetStageState();
 

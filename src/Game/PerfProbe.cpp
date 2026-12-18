@@ -80,6 +80,7 @@ void PerfProbe::PostDraw()
     DrawFormatString(x, y + 20, white, "FPS %.1f   frame %.2f ms   peak %.2f ms", GetFPS(), frame_ms_, peak_ms_);
     DrawFormatString(x, y + 40, white, "map collision rebuild: %.3f ms/frame", rebuild_ms_);
     DrawFormatString(x, y + 60, old ? red : white, old ? "OLD mode: rebuild EVERY frame" : "NEW mode: built once");
+
     SetFontSize(old_font_size);
 }
 
