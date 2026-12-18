@@ -26,6 +26,7 @@
 #include "AssetPaths.h"
 #include <Game/Component/ComponentFPSCameraController.h>
 #include <Game/Component/ComponentBlackScreen.h>
+#include <System/Component/ComponentCollisionCapsule.h>
 #include <algorithm>
 
 namespace SniperVsZombie {
@@ -481,6 +482,9 @@ void SniperVsZombie_MainStage::Update()
         Bullet::SetShowHitbox(show);
     }
 
+    //dev: perf experiments from the ImGui Debug panel(開発: ImGuiのDebugパネルからの速度実験)
+    ApplyPerfExperiments();
+
     //OPENING - nothing moves, a click skips the cutscene(オープニング。何も動かない。クリックでスキップ)
     if(stageState_ == StageState::Opening) {
         if(click_started && opening_)
@@ -537,6 +541,54 @@ void SniperVsZombie_MainStage::Update()
     popups_.Update(GetDeltaTime());
 }
 
+void SniperVsZombie_MainStage::ApplyPerfExperiments()
+{
+    const PerfExperiments& on  = experiments_;
+    PerfExperiments&       was = applied_experiments_;
+
+    //nothing checked now and nothing to restore = no work(今何もチェックされず、戻す物も無い=何もしない)
+    const bool any_now = on.hide_models || on.freeze_anims || on.no_map_collide;
+    const bool any_was = was.hide_models || was.freeze_anims || was.no_map_collide;
+    if(!any_now && !any_was)
+        return;
+
+    //apply every frame while checked (new zombies keep spawning). restore once when unchecked, so we don't fight the game logic(チェック中は毎フレーム(新しいゾンビが出るため)。外した時は1回だけ戻す。ゲームの処理とぶつからないように)
+    const bool restore_draw = was.hide_models && !on.hide_models;
+    const bool restore_anim = was.freeze_anims && !on.freeze_anims;
+    const bool restore_coll = was.no_map_collide && !on.no_map_collide;
+
+    spawner_.ForEachAlive([&](Object& zombie, ZombieType type) {
+        if(auto model = zombie.GetComponent<ComponentModel>()) {
+            if(on.hide_models || restore_draw)
+                model->SetStatus(Component::StatusBit::NoDraw, on.hide_models);
+            if(on.freeze_anims || restore_anim)
+                model->PlayPause(on.freeze_anims);
+        }
+
+        //not the Stalker: its jumps turn gravity on/off themselves and it would fall through the roofs(ストーカーは除く: ジャンプが自分で重力を切り替え、屋根をすり抜けて落ちるため)
+        if(type == ZombieType::Normal && (on.no_map_collide || restore_coll)) {
+            //the feet capsule = the one with gravity. hit mask without GROUND = the engine skips the zombie-vs-city checks(足のカプセル=重力を持つもの。GROUND無しのマスク=エンジンがゾンビと街の判定を飛ばす)
+            const u32 all_groups = 0xffffffff;    //engine default(エンジンのデフォルト)
+            const u32 no_ground  = all_groups & ~static_cast<u32>(ComponentCollision::CollisionGroup::GROUND);
+            for(auto& capsule : zombie.GetComponents<ComponentCollisionCapsule>()) {
+                const bool is_feet = on.no_map_collide ? capsule->IsUseGravity() : true;
+                if(!is_feet)
+                    continue;
+                if(on.no_map_collide) {
+                    capsule->UseGravity(false);
+                    capsule->SetHitCollisionGroup(no_ground);
+                }
+                else if(capsule->GetHeight() >= 10.0f) {    //restore only the feet (height 10 in ZombieBody.cpp)(足だけ戻す。ZombieBody.cppで高さ10)
+                    capsule->UseGravity(true);
+                    capsule->SetHitCollisionGroup(all_groups);
+                }
+            }
+        }
+    });
+
+    was = on;
+}
+
 void SniperVsZombie_MainStage::GUI()
 {
     //this runs inside the engine's scene window, so no Begin/End here(エンジンのシーンウィンドウの中で呼ばれるので、Begin/Endは不要)
@@ -567,6 +619,15 @@ void SniperVsZombie_MainStage::GUI()
             ImGui::EndDisabled();
             ImGui::TextDisabled("only while playing (プレイ中のみ)");
         }
+
+        //PERF EXPERIMENTS: check ONE box, watch FPS + CPU load for a few seconds, uncheck, try the next(速度実験: 1つだけチェックし、数秒FPSとCPU負荷を見て、外して次を試す)
+        //the box that raises FPS the most = the part to optimize. use a Release build for real numbers(一番FPSが上がる項目=最適化すべき所。本当の数値はReleaseビルドで)
+        ImGui::Separator();
+        ImGui::Text("Perf experiments (速度実験)");
+        ImGui::Checkbox(u8"hide zombie models (ゾンビを描かない)", &experiments_.hide_models);
+        ImGui::Checkbox(u8"freeze zombie animation (アニメ停止)", &experiments_.freeze_anims);
+        ImGui::Checkbox(u8"no map collision / gravity (街との判定なし)", &experiments_.no_map_collide);
+        ImGui::TextDisabled("zombies alive: %d", spawner_.GetAliveCount());
         ImGui::TreePop();
     }
 }

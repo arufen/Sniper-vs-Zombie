@@ -43,6 +43,9 @@ public:
     //freeze / unfreeze every zombie in the scene (Object::StatusBit::IsPause), e.g. at the end(シーンの全ゾンビを停止/再開する。終了時など)
     void SetAllPaused(bool paused);
 
+    //run func on every living zombie (dev tools, perf experiments)(生きている全ゾンビにfuncを実行する。開発ツール・速度実験用)
+    void ForEachAlive(const std::function<void(Object& zombie, ZombieType type)>& func) const;
+
     //zombies still in the scene, dead bodies included until they are removed(シーンに残っているゾンビ数。消えるまでは死体も含む)
     int GetAliveCount() const;
     int GetAliveCount(ZombieType type) const;

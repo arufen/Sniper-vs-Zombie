@@ -229,6 +229,18 @@ inline constexpr float ZOMBIE_BLOB_RADIUS  = 6.0f;     //world units(ワール�
 inline constexpr float ZOMBIE_BLOB_OPACITY = 0.55f;    //0 = invisible, 1 = black center(0=見えない、1=中心が真っ黒)
 
 //---------------------------------------------------------------------------
+// ZOMBIE LOD (ComponentZombieLOD)(ゾンビのLOD)
+// the zombie .mv1 holds 2 meshes on the same skeleton: the normal one + one with "LOD1" in its name(ゾンビの.mv1は同じ骨に2つのメッシュを持つ: 通常のもの+名前に"LOD1"を含むもの)
+// no "LOD1" mesh in the file = LOD is off and everything draws like before(ファイルに"LOD1"メッシュが無い=LODはオフ、今まで通り全部描く)
+//---------------------------------------------------------------------------
+inline constexpr bool  ZOMBIE_LOD_ENABLED = true;
+inline constexpr float ZOMBIE_LOD_DISTANCE =
+    250.0f;    //farther than this (at normal zoom) = low mesh. the scope zoom makes it farther(これより遠い(通常ズーム時)=低ポリ。スコープのズームでもっと遠くなる)
+inline constexpr float ZOMBIE_LOD_MARGIN =
+    0.9f;    //come back to high at DISTANCE x this, so it doesn't flicker at the line(DISTANCE×これで高ポリに戻る。境目でチラつかないように)
+inline constexpr float ZOMBIE_LOD_BASE_FOV = 60.0f;    //normal camera fov in degrees (ComponentFPSCameraController)(通常のカメラ視野角・度)
+
+//---------------------------------------------------------------------------
 // AUDIO VOLUMES 0.0 - 1.0(音量)
 //---------------------------------------------------------------------------
 inline constexpr float BGM_VOLUME        = 0.5f;
