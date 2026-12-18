@@ -108,12 +108,5 @@ Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks 
 - Old refactor backlog (from AdviceFromAI): StageHUD out of `MainStage::PostDraw`, `snake_case_` naming pass, drop the `SniperVsZombie_` file prefix,
   merge `ComponentGateAttack` + `ComponentPlayerAttack` into `ComponentMeleeAttack`. Also: `ComponentAIState::ChangeState()` has no return,
   `Bullet::time_to_destroy_` counts frames, not seconds.
-
-## TODO on the home PC (written 2026-12-05 on a school PC)
-The school PCs use Deep Freeze, and they don't have the `AdviceFromAI` folder (it's on the home PC's C: drive; the user will copy it to the SSD).
-So this note is the "memory" for the next session. When the user is at home and has pulled this branch:
-1. Find the `AdviceFromAI` folder (ask the user where it is, don't guess). The highest file was `07_...` on the SSD copy, and the devlog mentions an `11_NextImprovements_Playtest.md`, so check the real last number.
-2. Add the next numbered file, e.g. `12_Phase2Plan.md`: a short summary of [PLAN.md](PLAN.md) in the same style as the other files (simple English, what / why / how, task list), and point to `PLAN.md` in the repo as the full version.
-3. Update `00_README.md` there so it lists the new file and says that `CLAUDE.md` in the repo now replaces `BP_GameEngine_Context_General.md` and `SniperVsZombie_AI_Context.md`.
-4. Check whether `11_NextImprovements_Playtest.md` and `RequiredAssets.md` should be copied into the repo too (the devlog refers to them).
-5. Ask the user before writing. When it's done, delete this TODO section from CLAUDE.md and commit.
+- Learning notes: the `AdviceFromAI` folder lives only on the home PC at `C:\Users\arven\Documents\temp project\AI Context\AdviceFromAI` (last file: `12_Phase2Plan.md`).
+  Copies that the school PC also needs are in [docs/](docs/): `11_NextImprovements_Playtest.md` (play-test checklist) and `RequiredAssets.md` (missing sounds/models).
