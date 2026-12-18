@@ -5,7 +5,6 @@
 #include "ZombieBody.h"
 #include "StageConfig.h"
 #include "Component/ComponentBlobShadow.h"
-#include "Component/ComponentZombieLOD.h"
 
 namespace SniperVsZombie {
 
@@ -32,9 +31,6 @@ ZombieBodyParts AddZombieBody(Object* owner)
         {  "jump", "data/Game/Models/Enemy/Anims/Jump_NoInPlace.mv1", 0, 1.5f}, // Jump
     });
     model->SetShader(nullptr, GetZombieShader());    //nullptr = keep the normal vertex shader(nullptr=通常の頂点シェーダーのまま)
-
-    //LOD - far zombies draw the low-poly "LOD1" mesh, if the model has one(LOD。遠いゾンビはモデルに"LOD1"メッシュがあれば低ポリを描く)
-    owner->AddComponent<ComponentZombieLOD>();
 
     //BLOB SHADOW - a soft dark circle at the feet. much cheaper than a real shadow(ブロブシャドウ。足元の柔らかい暗い円。本物の影よりずっと軽い)
     owner->AddComponent<ComponentBlobShadow>()->SetRadius(Config::ZOMBIE_BLOB_RADIUS)->SetOpacity(Config::ZOMBIE_BLOB_OPACITY);

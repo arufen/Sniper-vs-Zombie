@@ -6,7 +6,6 @@
 #include "PerfProbe.h"
 #include "ObjectNames.h"
 #include <Game/Component/ComponentStaticCollision.h>
-#include <Game/Component/ComponentZombieLOD.h>
 
 namespace SniperVsZombie {
 
@@ -67,7 +66,7 @@ void PerfProbe::PostDraw()
     const int x = WINDOW_W - w - 10;
     const int y = 10;
     SetDrawBlendMode(DX_BLENDMODE_ALPHA, 170);
-    DrawBox(x - 5, y - 5, x + w, y + 115, GetColor(0, 0, 0), TRUE);
+    DrawBox(x - 5, y - 5, x + w, y + 95, GetColor(0, 0, 0), TRUE);
     SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
 
     const unsigned int white  = GetColor(255, 255, 255);
@@ -82,18 +81,6 @@ void PerfProbe::PostDraw()
     DrawFormatString(x, y + 40, white, "map collision rebuild: %.3f ms/frame", rebuild_ms_);
     DrawFormatString(x, y + 60, old ? red : white, old ? "OLD mode: rebuild EVERY frame" : "NEW mode: built once");
 
-    //ZOMBIES: how many, how many use the low mesh, triangles drawn by all of them(ゾンビ: 何体、何体が低ポリ、全員で描いている三角形の数)
-    int zombies = 0, low = 0, tris = 0;
-    for(auto& obj : Scene::GetObjectsPtr<Object>()) {
-        if(!obj)
-            continue;
-        if(auto lod = obj->GetComponent<ComponentZombieLOD>()) {
-            zombies++;
-            low  += lod->IsLow() ? 1 : 0;
-            tris += lod->GetDrawnTriangles();
-        }
-    }
-    DrawFormatString(x, y + 80, white, "zombies %d (low %d)   tris %d", zombies, low, tris);
     SetFontSize(old_font_size);
 }
 
