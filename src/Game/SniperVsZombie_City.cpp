@@ -4,6 +4,7 @@
 //---------------------------------------------------------------------------
 
 #include "SniperVsZombie_City.h"
+#include "Component/ComponentStaticCollision.h"
 #include "ObjectNames.h"
 #include "SniperVsZombie_MainStage.h"
 
@@ -31,8 +32,10 @@ bool City::Init()
     auto City = makeCity(position, scale);
 
     auto col = AddComponent<ComponentCollisionModel>();
-    col->AttachToModel();
+    //false = build the collision once, not every frame. ComponentStaticCollision builds it at the real position(false=当たりを毎フレームではなく1回だけ作る。ComponentStaticCollisionが本当の位置で作る)
+    col->AttachToModel(false);
     col->SetCollisionGroup(ComponentCollision::CollisionGroup::GROUND);
+    AddComponent<ComponentStaticCollision>();
 
     return true;
 }

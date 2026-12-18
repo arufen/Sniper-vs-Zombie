@@ -247,7 +247,6 @@ Simple version first: the tree starts from the top every frame. If a jump is hal
 - [ ] Stalker actions: walk along AI nodes, jump to roof, jump to tower, jump attack
 - [ ] Build the tree in the Stalker object file, tick it in `Update`
 - [ ] Debug text above the Stalker showing which node is running
-- [ ] Later: player HP, so the jump attack does damage
 
 ## Measuring performance
 

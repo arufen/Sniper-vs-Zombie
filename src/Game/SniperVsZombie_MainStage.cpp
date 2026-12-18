@@ -7,6 +7,7 @@
 #include "ShaderCamera.h"
 #include "ShadowMap.h"
 #include "CameraProbe.h"
+#include "PerfProbe.h"
 #include "StageConfig.h"
 #include "SniperVsZombie_City.h"
 #include "SniperVsZombie_Sky.h"
@@ -200,6 +201,7 @@ void SniperVsZombie_MainStage::CreateMap()
     Scene::Object::Create<ShaderCamera>();    //sends the real camera position to ps_model.fx(本当のカメラ位置をps_model.fxへ送る)
     Scene::Object::Create<ShadowMap>();       //building shadows, drawn once after the city loads(建物の影。街の読み込み後に1回だけ描く)
     CreateCameraProbe();                      //dev tool: F7 show, F8 copy camera position. Debug only(開発ツール: F7表示、F8でカメラ位置をコピー。Debugのみ)
+    CreatePerfProbe();                        //dev tool: F3 FPS + map collision cost, F11 old mode(開発ツール: F3でFPS+マップ当たりコスト、F11で旧モード)
 
     auto helicopter = Scene::Object::Create<Helicopter>();
     helicopter->SetTranslate(Config::HELI_POSITION);
