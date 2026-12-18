@@ -107,28 +107,34 @@ bool SniperVsZombie_GameOver::Init()
 
 void SniperVsZombie_GameOver::SetupWin()
 {
-    //HELICOPTER: already at W2 next to the tower -> hover = pickup -> W3 (leave)(ヘリ: 既に塔の横のW2→ホバリング=乗り込み→W3(離脱))
+    //HELICOPTER: roof (W2) -> beside the tower, hover (the sniper hops in), hover a bit more after the cut, then leave (W3)(ヘリ: 屋上(W2)→塔の横、ホバリング(狙撃手が飛び乗る)、カット後に少しホバリング、離脱(W3))
+    //AddPoint time = seconds to fly from the point before(AddPointの時間=前の点から飛ぶ秒数)
     if(auto heli = helicopter_.lock()) {
         heli->AddComponent<ComponentFlightPath>()
             ->AddPoint(Config::HELI_WIN_HOVER, 0.0f)
-            ->AddPoint(Config::HELI_WIN_HOVER, Config::HELI_HOVER_TIME)
+            ->AddPoint(Config::HELI_TOWER_HOVER, Config::HELI_APPROACH_TIME)
+            ->AddPoint(Config::HELI_TOWER_HOVER, Config::HELI_PICKUP_TIME + Config::HELI_HOVER_TIME)
             ->AddPoint(Config::HELI_WIN_LEAVE, Config::HELI_FLY_OUT_TIME)
             ->SetFaceTravel(true, Config::HELI_MODEL_YAW_OFFSET)
             ->SetBob(Config::HELI_HOVER_BOB)
             ->Play();
     }
 
-    //CAMERA: one long smooth move C1 -> C2, always looking at the helicopter(カメラ: C1→C2の長い1ショット。常にヘリを見る)
-    const float total = Config::HELI_HOVER_TIME + Config::HELI_FLY_OUT_TIME;
+    //CAMERA: 2 shots. ComponentCameraPath fades to black between them = the cut-away(カメラ: 2ショット。間でComponentCameraPathが暗転する=カットアウェイ)
+    //both shots look at the helicopter (follow target), so the targets here are only used if it is gone(両ショットともヘリを見る(追従)。ここの注視点はヘリが無い時だけ使う)
+    const float shot1 = Config::HELI_APPROACH_TIME + Config::HELI_PICKUP_TIME;
+    const float shot2 = Config::HELI_HOVER_TIME + Config::HELI_FLY_OUT_TIME;
     cutscene_->SetShots({
-        {Config::WIN_CAMERA_EYE_START, Config::HELI_WIN_HOVER, Config::WIN_CAMERA_EYE_END, Config::HELI_WIN_LEAVE, total}
+        //shot 1: the sniper's eyes, the heli comes to YOU(ショット1: 狙撃手の目。ヘリが「自分」の所へ来る)
+        {         Config::WIN_POV_EYE,   Config::HELI_WIN_HOVER,        Config::WIN_POV_EYE, Config::HELI_TOWER_HOVER, shot1},
+        //shot 2: outside, the tower is empty now, the heli flies away(ショット2: 外から。塔はもう空、ヘリが飛び去る)
+        {Config::WIN_CAMERA_EYE_START, Config::HELI_TOWER_HOVER, Config::WIN_CAMERA_EYE_END,   Config::HELI_WIN_LEAVE, shot2},
     });
     cutscene_->SetFollowTarget(helicopter_);
 
     sfxHeli_ = Sound::Load(Assets::SFX_HELI_ROTOR_LOOP);
     Sound::PlayLoop(sfxHeli_, Config::SFX_HELI_VOLUME);
 
-    radio_->Say(Story::RADIO_HELI_PICKUP);
     winRadioStep_ = 1;
 }
 
@@ -206,10 +212,20 @@ void SniperVsZombie_GameOver::UpdateWinRadio()
 {
     const float t = cutscene_ ? cutscene_->GetTime() : 0.0f;
 
-    //"get in" plays at the start, heli leaves -> "extraction complete"(「乗れ」は開始時、離脱→「脱出成功」)
-    if(winRadioStep_ == 1 && t >= Config::HELI_HOVER_TIME) {
-        radio_->Say(Story::RADIO_HELI_ESCAPE);
+    const float pickup_start = Config::HELI_APPROACH_TIME;    //heli arrived over the tower(ヘリが塔の上に着いた)
+    const float cut_time =
+        Config::HELI_APPROACH_TIME + Config::HELI_PICKUP_TIME;      //middle of the black fade = the sniper is inside now(暗転の真ん中=狙撃手はもう中)
+    const float leave_time = cut_time + Config::HELI_HOVER_TIME;    //heli starts to leave(ヘリが離脱を始める)
+
+    //1: arrived beside the tower -> "get in!"(塔の横に到着→「乗れ！」)
+    if(winRadioStep_ == 1 && t >= pickup_start) {
+        radio_->Say(Story::RADIO_HELI_PICKUP);
         winRadioStep_ = 2;
+    }
+    //2: heli leaves -> "extraction complete". the sniper got in during the black fade(ヘリ離脱→「脱出成功」。狙撃手は暗転中に乗った)
+    else if(winRadioStep_ == 2 && t >= leave_time) {
+        radio_->Say(Story::RADIO_HELI_ESCAPE);
+        winRadioStep_ = 3;
     }
 }
 

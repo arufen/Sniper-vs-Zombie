@@ -40,6 +40,9 @@ public:
 
     void Exit() override;
 
+    //dev buttons in the engine's scene panel (ImGui)(エンジンのシーンパネルの開発ボタン(ImGui))
+    void GUI() override;
+
 private:
     //put every value back to "stage start". the engine keeps this scene object alive between plays(全ての値を「ステージ開始」に戻す。エンジンはこのシーンを使い回す)
     void ResetStageState();
