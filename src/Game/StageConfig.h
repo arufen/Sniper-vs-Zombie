@@ -171,16 +171,26 @@ inline constexpr float ENDING_HOLD_TIME      = 2.0f;      //MainStage: time betw
 inline constexpr float SNIPER_DOWN_RED_ALPHA = 140.0f;    //how red the screen gets when the sniper is down(狙撃手ダウン時の画面の赤さ)
 
 //WIN: helicopter extraction (GameOver)(勝ち: ヘリで脱出)
-//the heli is already waiting next to the tower (it evacuated the civilians from there), so it starts at W2(ヘリは既に塔の横で待っている(そこから市民を避難させた)ので、W2から始まる)
-inline const float3    HELI_WIN_HOVER    = {-34.072f, 432.310f, 716.091f};    //W2
-inline const float3    HELI_WIN_LEAVE    = {646.338f, 705.514f, -24.993f};    //W3
-inline constexpr float HELI_HOVER_TIME   = 3.0f;    //hover at W2 = the sniper gets in. the 2 times add up to 6.0(W2でホバリング=狙撃手が乗る。2つの合計が6.0)
-inline constexpr float HELI_FLY_OUT_TIME = 3.0f;    //W2 -> W3
+//story: the heli flies from the roof (where it took the civilians) to BESIDE the tower, fade = the sniper hops in, then it leaves(物語: ヘリは屋上(市民を運んだ場所)から塔の横へ飛ぶ。暗転=狙撃手が飛び乗る。その後離脱)
+//the boarding itself is never shown (cut-away), so no climbing animation is needed(乗り込み自体は見せない(カットアウェイ)ので、登るアニメは不要)
+inline const float3 HELI_WIN_HOVER   = {-34.072f, 432.310f, 716.091f};    //W2: start, next to the roof(W2: 開始位置、屋上の横)
+inline const float3 HELI_TOWER_HOVER = {375.964f, 235.392f, 586.090f};    //beside the tower, close enough to hop in(塔の横、飛び乗れる距離)
+inline const float3 HELI_WIN_LEAVE   = {646.338f, 705.514f, -24.993f};    //W3: off screen(W3: 画面外)
+
+//timeline (seconds from the start)(タイムライン・開始からの秒)
+// 0.0 -> 4.0  shot 1 (sniper's eyes): heli flies W2 -> tower(ショット1(狙撃手の目): ヘリがW2→塔へ)
+// 4.0 -> 6.5  hover beside the tower, "get in!", fade out at the end(塔の横でホバリング、「乗れ！」、最後に暗転)
+// 6.5 -> 10.5 shot 2 (outside): the tower is empty, heli hovers 1 s then leaves to W3, "extraction complete"(ショット2(外から): 塔は空、1秒ホバリング後W3へ離脱、「脱出成功」)
+inline constexpr float HELI_APPROACH_TIME = 4.0f;    //W2 -> tower(W2→塔)
+inline constexpr float HELI_PICKUP_TIME   = 2.5f;    //hover beside the tower, shot 1 ends after this(塔の横でホバリング。この後ショット1が終わる)
+inline constexpr float HELI_HOVER_TIME    = 1.0f;    //shot 2: hover after the sniper got in(ショット2: 乗った後のホバリング)
+inline constexpr float HELI_FLY_OUT_TIME  = 3.0f;    //tower -> W3(塔→W3)
+inline const float3    WIN_POV_EYE        = {447.147f, 233.306f, 585.323f};    //shot 1 camera = the sniper's eyes (P0)(ショット1のカメラ=狙撃手の目(P0))
 //the model's nose points to its local -X, so +90 makes it face the travel direction (from the old cutscene: yaw -90 flew toward -Z)(モデルの機首はローカル-X向きなので+90で進行方向を向く。旧カットシーン: ヨー-90で-Z方向に飛んでいた)
 inline constexpr float HELI_MODEL_YAW_OFFSET = 90.0f;
 inline constexpr float HELI_HOVER_BOB        = 3.0f;                              //up/down wobble while hovering(ホバリング中の上下の揺れ)
-inline const float3    WIN_CAMERA_EYE_START  = {522.771f, 425.551f, 766.159f};    //C1
-inline const float3    WIN_CAMERA_EYE_END    = {977.128f, 520.000f, 726.781f};    //C2
+inline const float3    WIN_CAMERA_EYE_START  = {522.771f, 425.551f, 766.159f};    //C1: shot 2 start (outside)(ショット2の開始・外から)
+inline const float3    WIN_CAMERA_EYE_END    = {977.128f, 520.000f, 726.781f};    //C2: shot 2 end(ショット2の終わり)
 
 //LOSE: sniper down (GameOver)(負け: 狙撃手ダウン)
 inline const CameraShot SNIPER_DOWN_SHOT = {

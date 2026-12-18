@@ -537,6 +537,40 @@ void SniperVsZombie_MainStage::Update()
     popups_.Update(GetDeltaTime());
 }
 
+void SniperVsZombie_MainStage::GUI()
+{
+    //this runs inside the engine's scene window, so no Begin/End here(エンジンのシーンウィンドウの中で呼ばれるので、Begin/Endは不要)
+    if(ImGui::TreeNode(u8"Debug (テスト)")) {
+        //each button only changes the game state. the normal game-over check in Update picks it up next frame,(各ボタンはゲームの状態を変えるだけ。次のフレームでUpdateの通常の判定が拾うので)
+        //so the test runs the same path as a real ending(テストも本物のエンディングと同じ流れになる)
+        const bool can_end = stageState_ == StageState::Playing && !isGameOver_;
+        if(!can_end)
+            ImGui::BeginDisabled();
+
+        //WIN: save everyone now(勝ち: 今すぐ全員救出)
+        if(ImGui::Button(u8"Win now (今すぐ勝利)"))
+            civilianSaved_ = Config::CIVILIAN_TOTAL;
+
+        //LOSE: break the gate through its own damage function, so the gate's callback runs too(負け: ゲート自身のダメージ関数で壊す。ゲートのコールバックも動く)
+        if(ImGui::Button(u8"Lose: gate breached (ゲート突破)")) {
+            if(auto gate = Scene::Object::Get<Gate>(Names::GATE))
+                gate->TakeDamage(gate->GetHP());
+        }
+
+        //LOSE: the sniper dies. TakeDamage ignores hits while invincible, so click again if just hit(負け: 狙撃手が死ぬ。無敵中はTakeDamageが無視するので、直前に攻撃されたらもう一度押す)
+        if(ImGui::Button(u8"Lose: sniper down (狙撃手ダウン)")) {
+            if(auto stats = playerStats_.lock())
+                stats->TakeDamage(stats->GetHP());
+        }
+
+        if(!can_end) {
+            ImGui::EndDisabled();
+            ImGui::TextDisabled("only while playing (プレイ中のみ)");
+        }
+        ImGui::TreePop();
+    }
+}
+
 void SniperVsZombie_MainStage::Exit()
 {
     DeleteEffekseerEffect(hitEffectHandle_);
