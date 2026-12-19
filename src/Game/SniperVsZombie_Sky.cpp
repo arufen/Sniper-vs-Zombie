@@ -19,7 +19,7 @@ bool Sky::Init()
 
     // lambda helper to spawn a Sky piece fast
     auto makeSky = [this](float3 position, float3 scale) {
-        auto g = AddComponent<ComponentModel>("data/Sample/SwordBout/Stage/Stage00_sky.mv1");
+        auto g = AddComponent<ComponentModel>("data/Game/Models/Stage/Sky/Stage00_sky.mv1");
         SetScaleAxisXYZ(scale);
         SetTranslate(position);
         return g;

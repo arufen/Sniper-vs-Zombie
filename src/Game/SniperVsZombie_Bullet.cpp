@@ -117,7 +117,7 @@ void Bullet::SpawnHitEffect()
     auto rot = matrix::rotateY(-0.5 * DX_PI);
     mat      = mul(rot, mat);
 
-    ComponentEffect::Object::Create("data/Sample/Effects/hit_eff.efkefc", mat);
+    ComponentEffect::Object::Create("data/Game/Effects/hit_eff.efkefc", mat);
 }
 
 // 当たり判定が行われたときに呼ばれる関数

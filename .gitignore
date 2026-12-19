@@ -20,3 +20,7 @@ data/_save
 imgui.ini
 src/.clang-format
 tools/Setting.ini
+
+# old template/sample scenes from the school base project, removed on purpose(学校のベースプロジェクトのサンプル。わざと削除した)
+src/Sample/
+data/Sample/

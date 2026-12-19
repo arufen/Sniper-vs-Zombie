@@ -80,7 +80,7 @@ bool SniperVsZombie_MainStage::Init()
     }
 
     //EFFECT
-    hitEffectHandle_ = LoadEffekseerEffect("data/Sample/Effects/hit_eff.efkefc");
+    hitEffectHandle_ = LoadEffekseerEffect("data/Game/Effects/hit_eff.efkefc");
 
     //SOUNDS - silent until the files exist (RequiredAssets.md)(ファイルができるまで無音)
     bgm_           = Sound::Load(Assets::BGM_STAGE);
