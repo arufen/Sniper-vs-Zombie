@@ -44,7 +44,7 @@ bool SniperVsZombie_MainStage::Init()
     gate->SetRotationAxisXYZ(Config::GATE_ROTATION);
     gateMaxHP_ = gate->GetMaxHP();
     gateHP_    = gate->GetHP();
-    gatePos_   = Config::GATE_POSITION;    // save it so PostDraw can use it for the arrow marker
+    gatePos_   = Config::GATE_POSITION;    //save it so PostDraw can put the HP bar above the gate(PostDrawでゲートの上にHPバーを出すために保存)
     gate->SetOnDamaged([this](float hp, float max_hp) { OnGateDamaged(hp, max_hp); });
 
     //CAMERA - the player's FPS view. frozen until the opening ends(プレイヤーのFPS視点。オープニングが終わるまで止めておく)
@@ -77,7 +77,6 @@ bool SniperVsZombie_MainStage::Init()
     {
         hitMarkerHandle_    = LoadGraph("data/Game/UI/hitmarker2.png");
         hitMarkerRedHandle_ = LoadGraph("data/Game/UI/hitmarker2_headshot.png");    // red version for headshots
-        arrowHandle_        = LoadGraph("data/Game/UI/arrow.png");                  // gate direction marker
     }
 
     //EFFECT
@@ -670,23 +669,9 @@ void SniperVsZombie_MainStage::PostDraw()
     const int left_y = 50;
     Hud::DrawLabel(10, left_y, white, "スコア: %d", score_);
 
-    //GATE HP: text, then the bar under it(ゲートHP: 文字、その下にバー)
-    {
-        Hud::DrawLabel(10, left_y + line, white, "ドア HP: %d", static_cast<int>(gateHP_));
-
-        float x1      = 10.0f;
-        float y1      = static_cast<float>(left_y + line * 2 + 4);
-        float x2      = 270.0f;    //was 200, a little bigger now(以前は200。少し大きく)
-        float y2      = y1 + 34.0f;
-        float offset  = 5.0f;    //inward offset(内側の余白)
-        float hpRatio = std::clamp(gateHP_ / gateMaxHP_, 0.0f, 1.0f);
-
-        DrawBoxAA(x1, y1, x2, y2, GetColor(0, 0, 0), 1);    //outline(枠)
-
-        float innerMaxWidth = (x2 - offset) - (x1 + offset);
-        float innerX2       = (x1 + offset) + innerMaxWidth * hpRatio;
-        DrawBoxAA(x1 + offset, y1 + offset, innerX2, y2 - offset, GetColor(0, 255, 0), 1);
-    }
+    //PLAYER HP: top left, under the score (the gate HP used to be here)(プレイヤーHP: 左上、スコアの下。以前はゲートHPの場所)
+    if(auto stats = playerStats_.lock())
+        stats->DrawHPBar(10, left_y + line);
 
     //CIVILIANS: color goes red -> green as more are saved(避難者: 救出が増えると赤から緑へ)
     {
@@ -741,23 +726,27 @@ void SniperVsZombie_MainStage::PostDraw()
         }
     }
 
-    //GATE ARROW INDICATOR - bouncing green arrow pointing down at the gate
+    //GATE HP BAR floating above the gate (replaces the old green arrow)(ゲートの上に浮かぶHPバー。古い緑の矢印の代わり)
     {
-        // lift the marker above the gate model so it's not stuck inside it
-        float3 markerWorldPos = gatePos_ + float3{0.0f, 50.0f, 0.0f};
+        const float3 bar_world = gatePos_ + float3{0.0f, Config::GATE_HP_BAR_HEIGHT, 0.0f};
+        const VECTOR screen    = ConvWorldPosToScreenPos(VGet(bar_world.x, bar_world.y, bar_world.z));
 
-        // sin bounce: goes up/down smoothly forever. 3.0f = speed, 10.0f = how far it moves
-        float bounceOffset = sinf(arrowTimer_ * 3.0f) * 10.0f;
+        //only when the gate is in front of the camera (0~1 = visible depth)(ゲートがカメラの前にある時だけ。0~1=見える深さ)
+        if(screen.z > 0.0f && screen.z < 1.0f) {
+            const float half_w  = 60.0f;    //half bar width, pixels(バーの幅の半分・ピクセル)
+            const float height  = 15.0f;    //bar height, pixels(バーの高さ・ピクセル)
+            const float offset  = 4.0f;     //inward offset(内側の余白)
+            const float x1      = screen.x - half_w;
+            const float y1      = screen.y;
+            const float x2      = screen.x + half_w;
+            const float y2      = y1 + height;
+            const float hpRatio = gateMaxHP_ > 0.0f ? std::clamp(gateHP_ / gateMaxHP_, 0.0f, 1.0f) : 0.0f;
 
-        VECTOR screenPos = ConvWorldPosToScreenPos(VGet(markerWorldPos.x, markerWorldPos.y, markerWorldPos.z));
+            Hud::DrawLabelCenter(static_cast<int>(screen.x), static_cast<int>(y1) - line, white, "ゲート HP: %d", static_cast<int>(gateHP_));
 
-        // only draw if the gate is actually in front of the camera (0~1 range = visible depth)
-        if(screenPos.z > 0.0f && screenPos.z < 1.0f) {
-            float x     = screenPos.x;
-            float y     = screenPos.y + bounceOffset;
-            float scale = 0.1f;    // adjust till the arrow size looks right
-
-            DrawRotaGraphF(x, y, scale, 0.0f, arrowHandle_, TRUE);
+            DrawBoxAA(x1, y1, x2, y2, GetColor(0, 0, 0), TRUE);    //outline(枠)
+            const float inner_x2 = (x1 + offset) + ((x2 - offset) - (x1 + offset)) * hpRatio;
+            DrawBoxAA(x1 + offset, y1 + offset, inner_x2, y2 - offset, GetColor(0, 255, 0), TRUE);
         }
     }
 
@@ -773,9 +762,9 @@ void SniperVsZombie_MainStage::PostDraw()
     //SCORE POPUPS at the kill spots(キル地点のスコア表示)
     popups_.Draw();
 
-    //PLAYER HP UI + red hit flash(プレイヤーHP表示と被弾の赤フラッシュ)
+    //red hit flash (the HP bar is drawn top left above)(被弾の赤フラッシュ。HPバーは上で左上に描画済み)
     if(auto stats = playerStats_.lock())
-        stats->DrawHUD();
+        stats->DrawHitFlash();
 
     //SNIPER DOWN - the screen slowly turns red during the ending hold(狙撃手ダウン。終了待ちの間に画面がゆっくり赤くなる)
     if(stageState_ == StageState::Ending && result_ == GameResult::SniperDown && Config::ENDING_HOLD_TIME > 0.0f) {

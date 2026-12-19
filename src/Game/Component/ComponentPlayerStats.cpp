@@ -74,7 +74,7 @@ float ComponentPlayerStats::GetHPRatio() const
     return std::clamp(hp_ / max_hp_, 0.0f, 1.0f);
 }
 
-void ComponentPlayerStats::DrawHUD()
+void ComponentPlayerStats::DrawHitFlash()
 {
     //RED FLASH when hit, fades out(被弾時の赤フラッシュ、だんだん消える)
     if(flash_time_ > 0.0f) {
@@ -84,12 +84,18 @@ void ComponentPlayerStats::DrawHUD()
         DrawBox(0, 0, WINDOW_W, WINDOW_H, GetColor(255, 0, 0), TRUE);
         SetDrawBlendMode(DX_BLENDMODE_NOBLEND, 0);
     }
+}
 
-    //HP BAR at the bottom left(左下のHPバー)
-    const float x1 = 10.0f;
-    const float y1 = static_cast<float>(WINDOW_H) - 64.0f;
-    const float x2 = 330.0f;    //was 260, a little bigger now(以前は260。少し大きく)
-    const float y2 = static_cast<float>(WINDOW_H) - 30.0f;
+void ComponentPlayerStats::DrawHPBar(int x, int y)
+{
+    //text first(まず文字)
+    SniperVsZombie::Hud::DrawLabel(x, y, GetColor(255, 255, 255), "プレイヤー HP: %d / %d", static_cast<int>(hp_), static_cast<int>(max_hp_));
+
+    //HP BAR under the text(文字の下のHPバー)
+    const float x1 = static_cast<float>(x);
+    const float y1 = static_cast<float>(y + SniperVsZombie::Hud::GetLineHeight() + 4);
+    const float x2 = x1 + 320.0f;    //bar width, pixels(バーの幅・ピクセル)
+    const float y2 = y1 + 34.0f;
 
     const float offset = 5.0f;    //inward offset, same as the gate bar(内側の余白。ゲートバーと同じ)
 
@@ -104,14 +110,6 @@ void ComponentPlayerStats::DrawHUD()
     float innerMaxWidth = (x2 - offset) - (x1 + offset);
     float innerX2       = (x1 + offset) + innerMaxWidth * ratio;
     DrawBoxAA(x1 + offset, y1 + offset, innerX2, y2 - offset, color, 1);
-
-    //text above the bar(バーの上のテキスト)
-    SniperVsZombie::Hud::DrawLabel(10,
-                                   static_cast<int>(y1) - SniperVsZombie::Hud::GetLineHeight(),
-                                   GetColor(255, 255, 255),
-                                   "プレイヤー HP: %d / %d",
-                                   static_cast<int>(hp_),
-                                   static_cast<int>(max_hp_));
 }
 
 void ComponentPlayerStats::GUI()
