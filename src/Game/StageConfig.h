@@ -34,9 +34,10 @@ inline constexpr float SHOT_WALL_TOLERANCE =
 //---------------------------------------------------------------------------
 // MAP(マップ) - shared by MainMenu, MainStage and GameOver(MainMenu・MainStage・GameOverで共有)
 //---------------------------------------------------------------------------
-inline const float3 GATE_POSITION = {67.726f, 0.911f, 760.512f};
-inline const float3 GATE_SCALE    = {0.75f, 0.75f, 0.75f};
-inline const float3 GATE_ROTATION = {0.0f, 90.0f, 0.0f};
+inline const float3    GATE_POSITION      = {67.726f, 0.911f, 760.512f};
+inline constexpr float GATE_HP_BAR_HEIGHT = 50.0f;    //how high above the gate its HP bar floats(ゲートHPバーがゲートの上に浮かぶ高さ)
+inline const float3    GATE_SCALE         = {0.75f, 0.75f, 0.75f};
+inline const float3    GATE_ROTATION      = {0.0f, 90.0f, 0.0f};
 
 inline const float3 WOOD_TOWER_POSITION = {437.0f, 100.0f, 550.0f};
 inline const float3 WOOD_TOWER_ROTATION = {0.0f, -90.0f, 0.0f};

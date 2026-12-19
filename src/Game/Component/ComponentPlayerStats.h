@@ -27,8 +27,11 @@ public:
     //heal the player, can not go over max HP(回復する。最大HPは超えない)
     void Heal(float amount);
 
-    //draw HP bar + red flash. call this by hand at the END of scene PostDraw()(HPバーと赤フラッシュを描画。シーンのPostDraw末尾から手動で呼ぶ)
-    void DrawHUD();
+    //draw the HP text at (x, y) and the bar under it. call from scene PostDraw()(HPの文字を(x, y)に、その下にバーを描く。シーンのPostDrawから呼ぶ)
+    void DrawHPBar(int x, int y);
+
+    //draw the red flash when hit. call near the END of scene PostDraw()(被弾時の赤フラッシュを描く。シーンのPostDraw末尾近くで呼ぶ)
+    void DrawHitFlash();
 
     float GetHP() const { return hp_; }
 

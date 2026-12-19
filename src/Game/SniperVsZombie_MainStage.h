@@ -165,10 +165,9 @@ private:
     bool       hitmarkerIsHeadshot_ = false;
     int        hitEffectHandle_     = -1;
 
-    //GATE ARROW INDICATOR
-    float3 gatePos_     = {0.0f, 0.0f, 0.0f};    //!< stores gate world pos so we don't Get<Gate>() every frame just to draw the marker
-    float  arrowTimer_  = 0.0f;                  //!< used for sin bounce animation on the arrow
-    int    arrowHandle_ = -1;                    //!< data/Game/UI/arrow.png
+    //GATE HP BAR above the gate(ゲートの上のHPバー)
+    float3 gatePos_    = {0.0f, 0.0f, 0.0f};    //gate world pos, so we don't Get<Gate>() every frame(ゲートのワールド座標。毎フレームGet<Gate>()しないため)
+    float  arrowTimer_ = 0.0f;                  //bounce timer for the stalker warning arrow(ストーカー警告矢印の揺れ用タイマー)
 
     ComponentBlackScreenPtr blackScreen_;    // fade-to-black used when leaving this scene
 
