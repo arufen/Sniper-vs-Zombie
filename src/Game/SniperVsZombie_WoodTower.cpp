@@ -20,7 +20,7 @@ bool WoodTower::Init()
 
     // lambda helper to spawn a WoodTower piece fast
     auto makeWoodTower = [this](float3 position, float3 scale) {
-        auto g = AddComponent<ComponentModel>("data/Game/Models/Stage/WoodTower.mv1");
+        auto g = AddComponent<ComponentModel>("data/Game/Models/Stage/WoodTowerFix.mv1");
         SetScaleAxisXYZ(scale);
         SetTranslate(position);
         return g;
