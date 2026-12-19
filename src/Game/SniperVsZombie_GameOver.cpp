@@ -169,9 +169,9 @@ void SniperVsZombie_GameOver::SetupSniperDown()
     //CAMERA: S10 -> S11 on the tower(カメラ: 塔の上でS10→S11)
     cutscene_->SetShots({Config::SNIPER_DOWN_SHOT});
 
-    //D2 = where the stalker's jump ends (both lanes end on the tower). D1 = the player spot, same floor height(D2=ストーカーのジャンプの終点。D1=プレイヤーの位置、同じ床の高さ)
-    const float3 stalker_pos = Config::STALKER_LANES.front().jumps.back();
-    const float3 body_pos    = {Config::PLAYER_SPAWN_POSITION.x, stalker_pos.y, Config::PLAYER_SPAWN_POSITION.z};
+    //cutscene-only positions, so gameplay numbers stay safe(カットシーン専用の位置、ゲームプレイの数値に影響しない)
+    const float3 stalker_pos = Config::SNIPER_DOWN_STALKER_POS;
+    const float3 body_pos    = Config::SNIPER_DOWN_BODY_POS;
 
     //DEAD SNIPER - only if the new player model exists (see RequiredAssets.md)(倒れた狙撃手。新しいプレイヤーモデルがある時だけ)
     if(Sound::FileExists(Assets::PLAYER_MODEL)) {

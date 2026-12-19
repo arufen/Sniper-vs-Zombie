@@ -200,6 +200,8 @@ inline const CameraShot SNIPER_DOWN_SHOT = {
     {470.609f, 222.761f, 578.539f},
     1.0f
 };    //S10 -> S11
+inline const float3 SNIPER_DOWN_BODY_POS    = {457.0f, 213.0f, 578.323f};    //dead sniper in the sniper-down scene(狙撃手ダウン場面の倒れた狙撃手)
+inline const float3 SNIPER_DOWN_STALKER_POS = {457.0f, 213.0f, 590.0f};      //stalker in the sniper-down scene(狙撃手ダウン場面のストーカー)
 
 //LOSE: gate breached (GameOver)(負け: ゲート突破)
 inline const CameraShot GATE_BREACH_SHOT = {
