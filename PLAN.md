@@ -9,7 +9,7 @@ Phase 2 started with "speed first". That part is done, and the play test showed 
 | Step | What | Status |
 | --- | --- | --- |
 | 1 | Grenade | Next. Decisions below |
-| 2 | Mission 2 (new map) | Planning only for now. The user continues it later (3 decisions open) |
+| 2 | Mission 2 (new map) | Decided: free move, "Dead Signal" ([design](docs/Mission2_Design.md)). Next: greybox + movement |
 | 3 | Behavior tree for the Stalker | Optional, only if there is time |
 | — | Assault rifle and other guns | Later (after the deadline, if ever) |
 
@@ -58,21 +58,21 @@ A thrown object with gravity that explodes on landing or after a timer. Zombies 
 
 ## Step 2: Mission 2 (new map)
 
-The story goes on after the heli rescue. The idea is an L4D2-style mood (a dark city, survivors, crowds of zombies), but the player stays a sniper.
+**Decided (Dec 19):** idea **C, free move**, as a separate level after the mission 1 win. Full story and level design: **[docs/Mission2_Design.md](docs/Mission2_Design.md)** ("Dead Signal").
+Map: Kenney kits (CC0) in `data/Game/Models/Stage2/`. Built like an L4D2 level: 3 chapters with checkpoints, a "Director-lite" spawner, a crescendo event, one-way drops, a landmark, a finale.
 
-### Options
+Short version: the heli runs out of fuel and crashes on a roof. The sniper is alone, finds a portable radio with a dead battery, gets fuel for the factory generator,
+survives the generator horde while the radio charges, calls support, holds out (Stalker boss), then dashes up the water tower to the heli.
+Rule: normal zombies can't climb, so high = safe, ground = danger.
 
-| Idea | How it plays | New tech | Risk |
-| --- | --- | --- | --- |
-| **A. Overwatch escort** (recommended) | A group of survivors walks through a ruined street. The sniper moves between 2-3 fixed rooftop spots to cover them | Survivors on a waypoint path, switching spots with a fade | Low-medium |
-| **B. Crash site** | The heli is hit after takeoff and crash-lands. Defend the wreck on a small rooftop you can walk around until a second heli comes | Simple walking inside limits, a new win timer | Medium |
-| **C. Free move** | Walk freely, enter buildings, clear rooms | Full movement, indoor collision, doors, indoor lighting | High for 6 weeks |
+The old options A (overwatch escort) and B (crash site) are dropped. B's crash became the intro.
 
 ### Questions to decide
 
-- [ ] Which idea: A, B, C, or a mix (for example the crash from B as the intro to A)?
-- [ ] The map model: an asset pack, Blender, or reuse parts of the current city first?
-- [ ] The win condition: survivors reach the extraction point, or survive X minutes?
+- [x] Which idea: **C, free move** (with B's crash as the intro)
+- [x] The map model: **Kenney kits** + simple Blender boxes (planks, ladders, barricades)
+- [x] The win condition: **reach the heli at the end of the finale**
+- [ ] Shove? Noise system + car alarm? Fall damage? (see the open decisions in the design doc)
 
 ### Keeping a bigger map fast
 
@@ -81,12 +81,21 @@ The story goes on after the heli rescue. The idea is an L4D2-style mood (a dark 
 - Low-poly asset packs fit the toon night look and are light
 - Keep the zombie cap. If the count goes up a lot, bring back the zombie LOD from commit `8dcbf33`
 
-### Tasks (after the decisions)
+### Tasks
 
+- [ ] Greybox first: a test level of boxes, to tune movement before the art
+- [ ] Player movement: WASD, sprint, jump, capsule collision with gravity (there is no free movement in the code yet)
+- [ ] Parkour: mantle (climb a ledge), gap jumps, one-way drops
+- [ ] Shove (if decided)
 - [ ] New scene class + `StageConfig` section for mission 2
-- [ ] Map: load, static collision, shadow map
-- [ ] Story bridge: radio lines and an intro cutscene after the heli rescue
-- [ ] Mission 2 gameplay (depends on the idea)
+- [ ] Map: Kenney pieces placed in Blender, FBX → .mv1, static collision, shadow map
+- [ ] Checkpoints: 2 safe rooms, restart there on death
+- [ ] Director-lite: spawn points used only out of view, stress → relax pacing
+- [ ] Noise: shots alert nearby zombies, car alarm trap (if decided)
+- [ ] Crash intro cutscene (heli on the roof, fire effect)
+- [ ] Objectives: radio → fuel can (container) → generator crescendo (60 s) → call → 2 min hold + Stalker boss → final dash to the heli
+- [ ] Path guides: chimney landmark light, lit ledges, graffiti, blocked streets
+- [ ] Playtest log: deaths per area and time per chapter
 - [ ] Mission select or "next mission" after the mission 1 win
 
 ## Step 3 (optional): Behavior tree for the Stalker
