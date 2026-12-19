@@ -24,3 +24,6 @@ tools/Setting.ini
 # old template/sample scenes from the school base project, removed on purpose(学校のベースプロジェクトのサンプル。わざと削除した)
 src/Sample/
 data/Sample/
+
+# Blender backup files(Blenderのバックアップファイル)
+*.blend1

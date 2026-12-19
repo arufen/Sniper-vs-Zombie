@@ -104,11 +104,13 @@ Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks 
   - Tried and removed (looked weird / cost FPS): god rays, screen-space outline (dropped to 40 FPS).
   - Next: open the PR, play test, then PLAN.md step 1 (map collision). The "small dynamic map" part of step 2 was replaced by blob shadows.
 - Branch `docs/claude-md` was merged (PR #8).
-- **Current plan: [PLAN.md](PLAN.md)** (Plan v2, 2026-12-18). Order: 1 grenade → 2 mission 2 on a new map (A escort / B crash site / C free move,
-  map model and win condition still to decide) → 3 Stalker behavior tree (optional). Assault rifle / other guns moved to "later" (it's a sniper game).
+- **Current plan: [PLAN.md](PLAN.md)** (Plan v2, 2026-12-18). Order: 1 grenade → 2 mission 2 on a new map (decided: C free move, see below) → 3 Stalker behavior tree (optional). Assault rifle / other guns moved to "later" (it's a sniper game).
   Done in Phase 2: static collision built once + F3 PerfProbe (PR #10), heli rescue win ending + ImGui debug ending buttons (PR #11),
   perf experiment checkboxes (`feature/develop/zombie-lod`; the LOD itself was removed, saved in commit 8dcbf33). Zombies are NOT the FPS bottleneck
-  (hide/freeze/no-collision changed nothing). Mission 2 is planning only; the user continues it later.
+  (hide/freeze/no-collision changed nothing).
+- **2026-12-19: mission 2 decided = C, free move**, "Dead Signal": [docs/Mission2_Design.md](docs/Mission2_Design.md). Solo sniper (no NPCs), heli crash on a roof,
+  radio + generator + fuel, L4D2-style level design (checkpoints, Director-lite, crescendo, one-way drops). Kenney kits (CC0, FBX only) in `data/Game/Models/Stage2/`.
+  Next: greybox + player movement/parkour (the code has no free movement yet). No Python on the school PC.
   Measure FPS and CPU load (F3) before and after every step.
 - As of 2026-11-20 everything is merged into `main` (PR #7): Steps 2-6 of the next-improvements plan (wall hits + reload bar, shot feel, pause menu + volume, result stats, 3-phase difficulty) are waiting for a full play test.
 - Missing assets: win BGM, kill-confirm and headshot sounds.
