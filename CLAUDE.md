@@ -95,7 +95,7 @@ Dev keys: F7 CameraProbe (show camera pos), F8 copy it, F9 hitbox view. Q locks 
   blocks + an outer ring road around the old city (no collision, `CITY_EXTENSION_ENABLED`). `OVERRIDES` in the script = hand-picked building swaps.
   Roads got a new `road_asphalt.png` (black + white dashed line, material `Road_Asphalt`); the pack never shipped its road texture.
   `city_normal_fix.fbx` was re-exported with it. **The game loads `city_normal_fix.mv1`**: the user converts FBX to .mv1 with DxLib's viewer
-  (Claude can't). TODO: convert both, then switch `CITY_EXTENSION_MODEL` to `.mv1`. Cross streets between the 2 ring roads were not done
+  (Claude can't). `city_extension.mv1` is done and loaded; TODO: convert `city_normal_fix.fbx` to .mv1 (old city roads). Cross streets between the 2 ring roads were not done
   (T tile = `Plane.007`; needs the old ring tiles swapped too). Blender MCP (`.mcp.json`, not committed) can drive a live Blender.
 - **2026-12-05: shader work done on `feature/develop/shadow` (pushed, PR not opened yet).** We did shaders before PLAN.md step 1.
   - Building shadows: `ShadowMap` object draws city/gate/tower from the moon ONCE after load (2048 depth map), 4-tap PCF in `ps_model.fx` STEP 6. In MainStage, MainMenu, GameOver.

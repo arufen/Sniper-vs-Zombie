@@ -13,7 +13,7 @@ namespace SniperVsZombie {
 
 namespace {
 constexpr const char* CITY_EXTENSION_MODEL =
-    "data/Game/Models/Stage/city_extension.fbx";    //a ring of new blocks + roads around the old city, all 4 sides(元の街の4辺を囲む新しい区画と道路のリング)
+    "data/Game/Models/Stage/city_extension.mv1";    //a ring of new blocks + roads around the old city, all 4 sides(元の街の4辺を囲む新しい区画と道路のリング)
 }    // namespace
 
 //! @brief 初期化
