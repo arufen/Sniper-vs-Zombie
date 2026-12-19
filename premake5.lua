@@ -383,7 +383,6 @@ config_project("BaseProject", "WindowedApp")
 	local SOURCE_PATH = build_path("src")
 	local DXLIB_PATH  = build_path("dxlib")
 	local INI_PATH    = build_path("data")
-	local SAMPLE_PATH = build_path("src/Sample")
 	local DATA_PATH   = build_path("data")
 
 	debugdir  (build_path("."))	-- 実行開始時のカレントディレクトリ
@@ -416,7 +415,6 @@ config_project("BaseProject", "WindowedApp")
 		build_path("opensource"),			-- オープンソース
 		build_path("opensource/cereal/include"),
 		build_path("opensource/JoltPhysics"),
-		SAMPLE_PATH,
 		
 	}
 
