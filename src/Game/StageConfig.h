@@ -39,6 +39,8 @@ inline constexpr float GATE_HP_BAR_HEIGHT = 50.0f;    //how high above the gate 
 inline const float3    GATE_SCALE         = {0.75f, 0.75f, 0.75f};
 inline const float3    GATE_ROTATION      = {0.0f, 90.0f, 0.0f};
 
+inline constexpr bool CITY_EXTENSION_ENABLED = true;    //false = old city only, to compare FPS with F3(false=元の街だけ。F3でFPS比較用)
+
 inline const float3 WOOD_TOWER_POSITION = {437.0f, 100.0f, 550.0f};
 inline const float3 WOOD_TOWER_ROTATION = {0.0f, -90.0f, 0.0f};
 
